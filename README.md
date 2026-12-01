@@ -23,6 +23,8 @@ api/registro.js          → envía los inscritos a n8n, que los guarda en Notio
 api/admision.js          → envía la admisión de Expansión a n8n, que la guarda en Notion ("Admisión Expansión · Alumnos")
 api/alumno.js            → lee y guarda en Notion el mapa de cada alumno
 alumnos/ y api/alumnos.js → lista con clave de los links de onboarding, para Laura (/alumnos)
+quiz-resultados/         → panel con clave: visitas, registros y agendas del quiz (/quiz-resultados)
+api/quiz-visita.js       → seguimiento del quiz en Notion ("Quiz Expansión · Visitas") y datos del panel
 api/azul-navegante.js    → guarda en Notion cada formulario de Azul Navegante
 assets/                  → fotos de Laura
 ```
@@ -61,6 +63,11 @@ a agendar la llamada (Calendly). Registra sus datos con `/api/registro`: además
 `source: "quiz"` y los campos `quiz_don`, `quiz_prioridad` (Alta/Media/Baja), `quiz_etapa`,
 `quiz_monetizar`, `quiz_consciencia`, `quiz_ocupacion`, `quiz_ingresos` y `quiz_inversion`.
 Las preguntas y textos están en `quiz/quiz.js`.
+
+`quiz/seguimiento.js` cuenta cada persona una vez por día en la base **Quiz Expansión · Visitas** (dentro de
+"Equipo Laura"): abrió el quiz, empezó, se registró y agendó (Calendly avisa a la página al confirmar la llamada).
+El origen sale de `?utm_source=` o de la página anterior: en los links de Instagram conviene usar
+`/quiz?utm_source=instagram`. Los números se ven en `/quiz-resultados` (misma clave que `/alumnos`).
 
 ## Landing: pendientes
 

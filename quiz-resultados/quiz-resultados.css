@@ -1,0 +1,50 @@
+/* Resultados del quiz. Reutiliza /styles.css y /alumnos/alumnos.css */
+.periodos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 2rem; }
+.periodos button {
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 200, 255, 0.25);
+  background: transparent;
+  color: var(--lavender-200);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.periodos button[aria-pressed="true"] { border-color: var(--gold); background: rgba(217, 189, 132, 0.12); color: var(--text); }
+.periodos button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* Embudo: cada paso un poco más angosto que el anterior */
+.embudo { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.embudo li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 16px;
+  border: 1px solid rgba(217, 200, 255, 0.14);
+  background: linear-gradient(90deg, rgba(123, 63, 228, 0.28), rgba(123, 63, 228, 0.06));
+}
+.embudo li:nth-child(2) { margin-inline: 4%; }
+.embudo li:nth-child(3) { margin-inline: 8%; }
+.embudo li:nth-child(4) { margin-inline: 12%; border-color: rgba(217, 189, 132, 0.55); background: linear-gradient(90deg, rgba(217, 189, 132, 0.22), rgba(217, 189, 132, 0.04)); }
+.embudo__n { grid-row: span 2; min-width: 3ch; font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 3rem); line-height: 1; font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+.embudo__nombre { font-size: 1.05rem; }
+.embudo__nota { color: var(--text-muted); font-size: 0.9rem; }
+
+.subtitulo { margin: 3rem 0 0.75rem; font-size: 1.8rem; }
+.persona { padding: 1rem 0; border-bottom: 1px solid rgba(217, 200, 255, 0.15); }
+.persona__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+.persona strong { font-weight: 500; font-size: 1.15rem; overflow-wrap: anywhere; }
+.persona .alumno__datos { margin: 0.2rem 0 0; }
+.estado { font-size: 0.85rem; color: var(--text-muted); }
+.estado--si { color: var(--gold); }
+.vacio { padding: 1rem 0; color: var(--text-muted); }
+
+.origenes { list-style: none; margin: 0; padding: 0; max-width: 26rem; }
+.origenes li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(217, 200, 255, 0.12); }
+.origenes b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 560px) {
+  .embudo li:nth-child(n) { margin-inline: 0; }
+}

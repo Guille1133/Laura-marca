@@ -184,7 +184,10 @@
     show("question", titulo);
   };
 
-  screens.intro.querySelector("[data-start]").addEventListener("click", render);
+  screens.intro.querySelector("[data-start]").addEventListener("click", () => {
+    seguimiento("empezo");
+    render();
+  });
   screens.question.querySelector("[data-back]").addEventListener("click", () => {
     clearTimeout(avance);
     paso--;
@@ -259,6 +262,7 @@
       });
       if (!res.ok) throw new Error(await res.text());
       persona = { name: data.name.trim(), email: data.email.trim() };
+      seguimiento("registro", { nombre: persona.name, don: data.quiz.don, prioridad: data.quiz.prioridad });
       mostrarResultado(data.name.trim().split(/\s+/)[0], don);
     } catch {
       msgQuiz.textContent = "No pudimos guardar tus datos. Inténtalo de nuevo en un momento.";
@@ -286,6 +290,11 @@
           document.body.append(s);
           setTimeout(falla, 10000);
         });
+
+  // Calendly avisa a la página cuando la persona confirma la llamada
+  window.addEventListener("message", (e) => {
+    if (e.origin === "https://calendly.com" && e.data?.event === "calendly.event_scheduled") seguimiento("agendo");
+  });
 
   agendar.addEventListener("click", async (e) => {
     e.preventDefault();
