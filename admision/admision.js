@@ -371,6 +371,9 @@ async function avanzar() {
   const { pais, ...resto } = datos;
   delete resto.numero;
   const envio = { ...resto, phone: `+${codigo} ${numero}` };
+  // Link personal de alta (/admision?alta=<id>): une la admisión con su pago en "Ventas · Expansión"
+  const alta = new URLSearchParams(location.search).get("alta");
+  if (/^[0-9a-f]{32}$/.test(alta || "")) envio.alta = alta;
 
   try {
     const res = await fetch("/api/admision", {

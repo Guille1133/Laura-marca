@@ -1,0 +1,65 @@
+/* Panel de alta. Reutiliza /styles.css y /alumnos/alumnos.css */
+.pagina { max-width: 40rem; }
+[data-form] { display: grid; gap: 1.25rem; }
+[data-form] h1, .listo h2 { margin: 0; }
+[data-form] .lead { margin: 0; }
+.tarjeta {
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1.1rem, 4vw, 1.75rem);
+  border-radius: var(--radius);
+  border: 1px solid rgba(217, 200, 255, 0.14);
+  background: rgba(38, 18, 66, 0.55);
+}
+.campo small { color: var(--text-muted); font-size: 0.8rem; }
+.campo input[type="date"] { color-scheme: dark; }
+.par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+.grupo { margin: 0; padding: 0; border: 0; min-width: 0; }
+.grupo legend { margin-bottom: 0.45rem; padding: 0; font-size: 0.85rem; color: var(--lavender-200); }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.opciones label { position: relative; cursor: pointer; }
+.opciones input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.opciones span {
+  display: block;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 200, 255, 0.2);
+  background: rgba(18, 7, 31, 0.5);
+  transition: border-color 0.2s, background 0.2s;
+}
+.opciones small { display: block; color: var(--text-muted); font-size: 0.82rem; }
+.opciones label:hover span { border-color: var(--violet-400); }
+.opciones input:checked + span { border-color: var(--gold); background: rgba(217, 189, 132, 0.14); }
+.opciones input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.resumen { margin: 0; color: var(--gold); font-size: 0.95rem; }
+.resumen:empty { display: none; }
+[data-form] .btn { justify-self: start; border: 0; cursor: pointer; font: inherit; }
+[data-form] .btn[disabled] { opacity: 0.6; cursor: wait; }
+
+.listo h2 { font-size: 2rem; }
+.listo h2:focus { outline: none; }
+.listo p { margin: 0; color: var(--text-muted); }
+.linkbox input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 189, 132, 0.45);
+  background: rgba(18, 7, 31, 0.6);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+.acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.accion--texto { border-color: transparent; color: var(--lavender-200); }
+
+.subtitulo { margin: 3rem 0 0.75rem; font-size: 1.8rem; }
+.alta__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; }
+.alta__cabeza h3 { margin: 0; font-size: 1.4rem; overflow-wrap: anywhere; }
+.estado { font-size: 0.85rem; color: var(--text-muted); }
+.estado--si { color: var(--gold); }
+.vacio { padding: 1rem 0; color: var(--text-muted); }
+
+@media (max-width: 480px) {
+  .par, .opciones { grid-template-columns: minmax(0, 1fr); }
+}

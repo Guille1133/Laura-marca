@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alta de alumnos · Expansión</title>
+  <!-- Página interna con clave: no aparece en Google -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#1a0b2e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/alumnos/alumnos.css" />
+  <link rel="stylesheet" href="/alta/alta.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="nav__logo" href="/panel">Expansión</a>
+    <button type="button" class="texto" data-salir hidden>Salir</button>
+  </header>
+
+  <main class="pagina">
+    <p data-cargando role="status">Cargando…</p>
+
+    <form class="entrada" data-entrada hidden>
+      <h1>Dar de <em>alta</em></h1>
+      <label class="campo"><span>Clave</span>
+        <input type="password" data-clave autocomplete="current-password" required /></label>
+      <button class="btn" data-entrar>Entrar</button>
+      <p class="error" data-error role="alert"></p>
+    </form>
+
+    <section data-panel hidden>
+      <!-- FORMULARIO -->
+      <form data-form novalidate>
+        <h1>Dar de <em>alta</em></h1>
+        <p class="lead">Carga lo comercial y el nombre. El alumno completa el resto en su formulario de admisión.</p>
+
+        <div class="tarjeta">
+          <label class="campo"><span>Nombre</span>
+            <input id="nombre" autocomplete="off" maxlength="120" placeholder="Nombre y apellido" /></label>
+          <label class="campo"><span>WhatsApp <small>opcional, con código de país</small></span>
+            <input id="whatsapp" type="tel" inputmode="tel" maxlength="40" placeholder="+57 300 000 0000" /></label>
+
+          <fieldset class="grupo">
+            <legend>Forma de pago</legend>
+            <div class="opciones" data-formas>
+              <label><input type="radio" name="forma" value="Pago único" /><span>Pago único<small>USD 2.500</small></span></label>
+              <label><input type="radio" name="forma" value="3 cuotas" /><span>3 cuotas<small>de USD 900</small></span></label>
+              <label><input type="radio" name="forma" value="6 cuotas" /><span>6 cuotas<small>de USD 480</small></span></label>
+              <label><input type="radio" name="forma" value="Otro" /><span>Otro<small>a medida</small></span></label>
+            </div>
+          </fieldset>
+
+          <div class="par">
+            <label class="campo"><span>Total <small>USD</small></span>
+              <input id="total" type="number" inputmode="decimal" min="0" step="0.01" placeholder="2500" /></label>
+            <label class="campo"><span>Pagado hoy <small>USD</small></span>
+              <input id="pagado" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></label>
+          </div>
+          <label class="campo" data-cuotas-campo hidden><span>Número de cuotas</span>
+            <input id="cuotas" type="number" inputmode="numeric" min="1" max="24" step="1" placeholder="1" /></label>
+          <div class="par">
+            <label class="campo" data-proximo-campo><span>Próximo pago</span>
+              <input id="proximo" type="date" /></label>
+            <label class="campo"><span>Medio de pago <small>opcional</small></span>
+              <input id="medio" maxlength="100" placeholder="Transferencia, tarjeta…" /></label>
+          </div>
+          <label class="campo"><span>Notas <small>opcional</small></span>
+            <input id="notas" maxlength="500" placeholder="Algo a tener en cuenta" /></label>
+          <p class="resumen" data-resumen></p>
+        </div>
+
+        <button class="btn" data-registrar>Registrar y generar link</button>
+        <p class="error" data-form-error role="alert"></p>
+      </form>
+
+      <!-- RESULTADO -->
+      <div class="tarjeta listo" data-listo hidden>
+        <h2 data-listo-titulo tabindex="-1">Alta lista</h2>
+        <p>Envíale este link para que complete su admisión. Al terminarla, recibe su página de onboarding.</p>
+        <div class="linkbox"><input data-link readonly aria-label="Link de admisión" /></div>
+        <div class="acciones">
+          <button type="button" class="accion" data-copiar>Copiar link</button>
+          <a class="accion" data-whatsapp target="_blank" rel="noopener" hidden>Enviar por WhatsApp</a>
+          <button type="button" class="accion accion--texto" data-otra>Dar de alta a otra persona</button>
+        </div>
+        <p class="conteo" data-nota role="status"></p>
+      </div>
+
+      <!-- ALTAS RECIENTES -->
+      <h2 class="subtitulo">Altas recientes</h2>
+      <ul class="lista" data-altas></ul>
+    </section>
+  </main>
+
+  <script src="/alta/alta.js"></script>
+</body>
+</html>

@@ -11,6 +11,32 @@ const LISTAS = ["dones", "conexion", "bloqueos"];
 
 const texto = (v, max = 1900) => String(v || "").trim().slice(0, max);
 
+// Si el alumno llegó con su link de alta (/admision?alta=<id>), se anota su página de onboarding
+// en esa fila de "Ventas · Expansión". Nunca frena la admisión: si falla, queda en el registro.
+const VENTAS = "42137f977de681bcb242f4cd23b0f16d";
+async function vincularAlta(alta, id, phone) {
+  if (!process.env.NOTION_TOKEN || !/^[0-9a-f]{32}$/.test(alta || "")) return;
+  const notion = async (metodo, ruta, cuerpo) => {
+    const r = await fetch(`https://api.notion.com/v1/${ruta}`, {
+      method: metodo,
+      headers: { Authorization: `Bearer ${process.env.NOTION_TOKEN}`, "Notion-Version": "2022-06-28", "Content-Type": "application/json" },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    });
+    if (!r.ok) throw new Error(`Notion ${r.status}`);
+    return r.json();
+  };
+  try {
+    const p = await notion("GET", `pages/${alta}`);
+    // Solo filas de Ventas que todavía no tienen página (un link de alta sirve una vez)
+    if ((p.parent?.database_id || "").replace(/-/g, "") !== VENTAS || p.archived || p.properties.Onboarding?.url) return;
+    const properties = { Onboarding: { url: `https://expansiondonesespirituales.com/bienvenida/${id}` } };
+    if (!p.properties.WhatsApp?.phone_number) properties.WhatsApp = { phone_number: phone };
+    await notion("PATCH", `pages/${alta}`, { properties });
+  } catch (e) {
+    console.error("admision alta", alta, e.message);
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -49,5 +75,6 @@ module.exports = async (req, res) => {
 
   // El id de la fila en Notion es el link de la página de onboarding del alumno (/bienvenida/<id>)
   const { id } = await response.json().catch(() => ({}));
+  if (/^[0-9a-f]{32}$/.test(id)) await vincularAlta(b.alta, id, datos.phone);
   return res.status(200).json({ ok: true, ...(/^[0-9a-f]{32}$/.test(id) && { id }) });
 };
