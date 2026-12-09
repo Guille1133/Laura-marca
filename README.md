@@ -16,16 +16,16 @@ masterclass/masterclass.js → fecha, cuenta regresiva, formulario, WhatsApp
 quiz/                    → quiz "¿Cuál es tu don?" que invita a agendar la llamada con Laura (/quiz)
 presentacion/            → presentación comercial del programa EXPANSIÓN (/presentacion)
 regalo/                  → regalo de la masterclass "La Física Cuántica del Dinero": plan de 5 días + Calendly (/regalo)
-admision/                → formulario de admisión de alumnos nuevos de Expansión (/admision)
+admision/                → formulario de admisión: se abre desde el link personal del alumno (/admision?alumno=<id>)
 bienvenida/              → página de onboarding individual de cada alumno: mapa, mentorías y fechas (/bienvenida/<id>)
 azul-navegante/          → formulario de onboarding de Azul Navegante (/azul-navegante)
 api/registro.js          → envía los inscritos a n8n, que los guarda en Notion
-api/admision.js          → envía la admisión de Expansión a n8n, que la guarda en Notion ("Admisión Expansión · Alumnos")
+api/admision.js          → guarda la admisión en la ficha del alumno en Notion ("Admisión Expansión · Alumnos"), sin n8n
 api/alumno.js            → lee y guarda en Notion el mapa de cada alumno
 alumnos/ y api/alumnos.js → lista con clave de los links de onboarding, para Laura (/alumnos)
 quiz-resultados/         → panel con clave: visitas, registros y agendas del quiz (/quiz-resultados)
 api/quiz-visita.js       → seguimiento del quiz en Notion ("Quiz Expansión · Visitas") y datos del panel
-alta/ y api/alta.js      → panel con clave para dar de alta alumnos: pago en "Ventas · Expansión" + link de admisión (/alta)
+alta/ y api/alta.js      → panel con clave para dar de alta alumnos: crea su ficha con el pago y da su link personal (/alta)
 api/azul-navegante.js    → guarda en Notion cada formulario de Azul Navegante
 assets/                  → fotos de Laura
 ```
@@ -41,6 +41,11 @@ Cada inscripción crea una fila en la base de Notion **Inscritos Masterclass · 
 (flujo de n8n "Azul Navegante — Inscritos Masterclass"). Para Excel: en Notion, ••• → Exportar → CSV.
 
 ## Onboarding individual
+
+Todo alumno entra por `/alta`: Laura carga el pago y se crea su ficha en **Admisión Expansión · Alumnos**.
+Su link personal es `/bienvenida/<id>`: mientras "Admisión enviada" está vacía lo lleva al formulario
+(`/admision?alumno=<id>`), que guarda las respuestas en esa misma ficha; después muestra su página privada.
+El pago no se le muestra al alumno.
 
 Cada fila de la base de Notion **Admisión Expansión · Alumnos** tiene su propia página:
 `/bienvenida/<id de la fila>` (columna "Página de onboarding", se genera sola). Fechas, avances y meta

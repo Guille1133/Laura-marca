@@ -60,11 +60,16 @@ function tarjeta(a) {
   li.append(el("h2", "", a.nombre));
 
   const datos = el("p", "alumno__datos");
-  datos.append(
-    el("span", "", `Ingresó el ${fechaCorta(a.fecha)}`),
-    el("span", "", `${a.realizadas} de 15 mentorías`),
-    el("span", "", a.proxima && new Date(a.proxima) > Date.now() ? `Próxima: ${fechaHora(a.proxima)}` : "Sin próxima fecha")
-  );
+  if (a.admision === false) {
+    // Dado de alta, todavía sin admisión: su link le muestra primero el formulario
+    datos.append(el("span", "", `Alta el ${fechaCorta(a.fecha)}`), el("span", "", "Admisión pendiente"));
+  } else {
+    datos.append(
+      el("span", "", `Ingresó el ${fechaCorta(a.fecha)}`),
+      el("span", "", `${a.realizadas} de 15 mentorías`),
+      el("span", "", a.proxima && new Date(a.proxima) > Date.now() ? `Próxima: ${fechaHora(a.proxima)}` : "Sin próxima fecha")
+    );
+  }
   li.append(datos);
 
   const acciones = el("div", "acciones");

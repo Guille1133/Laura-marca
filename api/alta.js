@@ -1,10 +1,10 @@
-// Panel de alta de Expansión (/alta): Laura carga lo comercial de cada alumno nuevo y recibe su link
-// personal de admisión (/admision?alta=<id>). Cada alta es una fila en Notion "Ventas · Expansión";
-// cuando el alumno completa la admisión desde ese link, /api/admision llena "Onboarding" con su página.
+// Panel de alta de Expansión (/alta): Laura carga lo comercial de cada alumno nuevo y se crea su ficha en
+// Notion "Admisión Expansión · Alumnos". Su link /bienvenida/<id> le muestra primero el formulario de
+// admisión (que completa esa misma ficha) y después su página privada de Expansión.
 // Variables en Vercel: EQUIPO_CLAVE (la misma de /alumnos) y NOTION_TOKEN (con la base conectada).
 const crypto = require("crypto");
 
-const VENTAS = "42137f977de681bcb242f4cd23b0f16d";
+const ADMISION = "41d37f977de6817abd9fd93296d62b3e";
 const DIAS_SESION = 30;
 // Formas de pago de la presentación: número de cuotas
 const CUOTAS = { "Pago único": 1, "3 cuotas": 3, "6 cuotas": 6 };
@@ -43,7 +43,6 @@ async function notion(metodo, ruta, cuerpo) {
   return datos;
 }
 
-const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
 const monto = (v, nombre) => {
   const n = Number(v || 0);
   if (!Number.isFinite(n) || n < 0 || n > 1e6) throw new ErrorUsuario(`Revisa ${nombre}.`);
@@ -67,18 +66,17 @@ async function darDeAlta(b) {
   if (whatsapp && whatsapp.replace(/\D/g, "").length < 7) throw new ErrorUsuario("Revisa el WhatsApp.");
 
   const p = await notion("POST", "pages", {
-    parent: { database_id: VENTAS },
+    parent: { database_id: ADMISION },
     properties: {
-      Alumno: { title: [{ text: { content: nombre } }] },
-      Ingreso: { date: { start: hoy() } },
+      Nombre: { title: [{ text: { content: nombre } }] },
       "Forma de pago": { select: { name: b.forma } },
       "Total USD": { number: total },
       "Cobrado USD": { number: pagado },
       Cuotas: { number: cuotas },
       "Cuotas pagadas": { number: pagadas },
       "Próximo pago": { date: !saldado && proximo ? { start: proximo } : null },
-      Medio: rico(texto(b.medio, 100)),
-      Notas: rico(texto(b.notas, 500)),
+      "Medio de pago": rico(texto(b.medio, 100)),
+      "Notas de alta": rico(texto(b.notas, 500)),
       WhatsApp: { phone_number: whatsapp || null },
     },
   });
@@ -87,25 +85,25 @@ async function darDeAlta(b) {
 
 function fila(p) {
   const pr = p.properties;
-  const txt = (k) => (pr[k]?.title || pr[k]?.rich_text || []).map((t) => t.plain_text).join("");
   return {
     id: p.id.replace(/-/g, ""),
-    nombre: txt("Alumno"),
-    ingreso: pr.Ingreso?.date?.start || p.created_time,
+    nombre: (pr.Nombre?.title || []).map((t) => t.plain_text).join("").trim(),
+    fecha: p.created_time,
     forma: pr["Forma de pago"]?.select?.name || "",
     total: pr["Total USD"]?.number || 0,
     cobrado: pr["Cobrado USD"]?.number || 0,
     whatsapp: pr.WhatsApp?.phone_number || "",
-    onboarding: pr.Onboarding?.url || "",
+    admision: Boolean(pr["Admisión enviada"]?.date),
   };
 }
 
 async function altas() {
-  const r = await notion("POST", `databases/${VENTAS}/query`, {
+  const r = await notion("POST", `databases/${ADMISION}/query`, {
     page_size: 50,
     sorts: [{ timestamp: "created_time", direction: "descending" }],
   });
-  return r.results.map(fila);
+  // Se saltan las filas de prueba que empiezan por "EJEMPLO"
+  return r.results.map(fila).filter((a) => a.nombre && !/^ejemplo\b/i.test(a.nombre));
 }
 
 module.exports = async (req, res) => {

@@ -159,8 +159,12 @@ const PAISES = [
   ["Países Bajos", "31"], ["Portugal", "351"], ["Reino Unido", "44"], ["Suiza", "41"],
 ];
 
+// ---------- Alumno ----------
+// La admisión se abre desde el link personal del alumno (/bienvenida/<id>), que trae aquí ?alumno=<id>
+const ID = (new URLSearchParams(location.search).get("alumno") || "").match(/^[0-9a-f]{32}$/)?.[0] || "";
+
 // ---------- Estado y borrador ----------
-const BORRADOR = "admision-expansion-v1";
+const BORRADOR = `admision-expansion-v1:${ID}`;
 let datos = {};
 let paso = 0;
 try {
@@ -283,6 +287,20 @@ const form = $("[data-form]");
 $("[data-start]").addEventListener("click", () => mostrarPaso(paso));
 if (Object.keys(datos).length) $("[data-resume]").hidden = false;
 
+// Sin link de alumno no hay formulario; si ya la completó, va directo a su página
+async function revisarAlumno() {
+  if (!ID) return mostrarPantalla("sin-link");
+  try {
+    const r = await fetch(`/api/admision?id=${ID}`);
+    if (r.status === 404) return mostrarPantalla("sin-link");
+    if (!r.ok) return;
+    const { estado, nombre } = await r.json();
+    if (estado === "completa") return location.replace(`/bienvenida/${ID}`);
+    if (nombre && !datos.name) datos.name = nombre;
+  } catch {}
+}
+revisarAlumno();
+
 $("[data-back]").addEventListener("click", () => {
   if (paso > 0) mostrarPaso(paso - 1);
 });
@@ -335,22 +353,6 @@ form.addEventListener("submit", (e) => {
   avanzar();
 });
 
-// Link a la página de onboarding que se crea con la admisión
-function mostrarPagina(id) {
-  const link = `${location.origin}/bienvenida/${id}`;
-  const copiar = $("[data-pagina-copiar]");
-  $("[data-pagina-link]").href = link;
-  copiar.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      copiar.textContent = "Link copiado ✓";
-    } catch {
-      window.prompt("Copia este link:", link);
-    }
-  });
-  $("[data-pagina]").hidden = false;
-}
-
 let enviando = false;
 async function avanzar() {
   const error = validar(PASOS[paso]);
@@ -370,10 +372,7 @@ async function avanzar() {
   const numero = String(datos.numero || "").replace(/\D/g, "").replace(/^0+/, "");
   const { pais, ...resto } = datos;
   delete resto.numero;
-  const envio = { ...resto, phone: `+${codigo} ${numero}` };
-  // Link personal de alta (/admision?alta=<id>): une la admisión con su pago en "Ventas · Expansión"
-  const alta = new URLSearchParams(location.search).get("alta");
-  if (/^[0-9a-f]{32}$/.test(alta || "")) envio.alta = alta;
+  const envio = { ...resto, id: ID, phone: `+${codigo} ${numero}` };
 
   try {
     const res = await fetch("/api/admision", {
@@ -381,15 +380,15 @@ async function avanzar() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(envio),
     });
-    if (!res.ok) throw new Error(await res.text());
-    const { id } = await res.json().catch(() => ({}));
+    if (!res.ok && res.status !== 409) throw new Error(await res.text());
     borrar();
-    if (id) mostrarPagina(id);
     const nombre = String(datos.name || "").trim().split(/\s+/)[0];
     $("[data-done-title]").innerHTML = `Gracias${nombre ? `, ${escapar(nombre)}` : ""}.<br /><em>Ya comenzó tu Expansión</em>`;
     $("[data-progress]").style.width = "100%";
     mostrarPantalla("done");
     $("[data-done-title]").focus({ preventScroll: true });
+    // Su página privada se abre ahí mismo, en su link personal
+    setTimeout(() => location.replace(`/bienvenida/${ID}`), 2800);
   } catch {
     $("[data-msg]").textContent = "No pudimos enviar tus respuestas. Revisa tu conexión e inténtalo de nuevo; no se perdió nada.";
     boton.disabled = false;

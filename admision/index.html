@@ -52,6 +52,13 @@
       <p class="cta-note">Unos 8 minutos · Tus respuestas son confidenciales</p>
     </section>
 
+    <!-- SIN LINK: la admisión se abre solo desde el link personal del alumno -->
+    <section class="quiz__screen" data-screen="sin-link">
+      <p class="badge">✦ Admisión · Expansión</p>
+      <h1>Tu admisión está en<br /><em>tu link personal</em></h1>
+      <p class="lead center">Laura te envió un link que es solo tuyo. Ábrelo para completar tu admisión; si no lo encuentras, pídeselo por WhatsApp.</p>
+    </section>
+
     <!-- PREGUNTAS (se generan desde admision.js) -->
     <section class="quiz__screen" data-screen="question">
       <div class="quiz__progress" aria-hidden="true"><span data-progress></span></div>
@@ -76,11 +83,7 @@
         Tus respuestas le llegaron a Laura. Las leerá con calma antes de tu primera sesión
         para acompañarte desde donde de verdad estás.
       </p>
-      <div class="tu-pagina" data-pagina hidden>
-        <p>Tu página personal de Expansión ya está lista: ahí está tu mapa de 5 meses y las fechas de tus mentorías. Guarda el link, es solo tuyo.</p>
-        <a class="btn btn--big" data-pagina-link>Abrir mi página</a>
-        <button type="button" class="quiz__back" data-pagina-copiar>Copiar mi link</button>
-      </div>
+      <p class="cta-note" role="status">Abriendo tu página de Expansión…</p>
       <blockquote class="versiculo">
         «Cada uno según el don que ha recibido, minístrelo a los otros, como buenos administradores
         de la multiforme gracia de Dios.»

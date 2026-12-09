@@ -4,56 +4,151 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Panel · Expansión</title>
-  <!-- Accesos rápidos para Laura: no aparece en Google -->
+  <!-- Links a mano para Laura: no aparece en Google -->
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#1a0b2e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <style>
-    .panel { display: grid; align-content: center; justify-items: center; gap: 2rem; min-height: 100vh; min-height: 100svh; padding: 2rem 1.25rem; text-align: center; }
-    .panel h1 { margin: 0; }
-    .panel__accesos { display: grid; gap: 1.5rem; width: 100%; max-width: 22rem; }
-    .panel__accesos .btn { display: block; width: 100%; border: 0; font: inherit; font-size: 1.1rem; cursor: pointer; text-align: center; }
-    .panel__accesos .btn--ghost { border: 1px solid var(--gold); background: transparent; box-shadow: none; }
-    .panel__accesos .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-    .panel__accesos p { margin: 0.6rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
+    .panel { max-width: 42rem; margin: 0 auto; padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 2rem) 4rem; }
+    .panel h1 { margin: 0 0 0.5rem; }
+    .panel > .lead { margin: 0 0 2.5rem; }
+    .grupo + .grupo { margin-top: 2.75rem; }
+    .grupo h2 { margin: 0 0 0.3rem; font-size: 1.7rem; }
+    .grupo > p { margin: 0 0 0.9rem; color: var(--text-muted); font-size: 0.95rem; }
+    .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(217, 200, 255, 0.15); }
+    .links li { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid rgba(217, 200, 255, 0.15); }
+    .links .info { flex: 1; min-width: 0; }
+    .links strong { display: block; font-weight: 500; }
+    .links small { display: block; color: var(--text-muted); font-size: 0.88rem; }
+    .links code { display: block; margin-top: 0.15rem; color: var(--gold); font-family: inherit; font-size: 0.85rem; overflow-wrap: anywhere; }
+    .accion {
+      flex: none;
+      min-width: 6.5rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: none;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .accion:hover { background: rgba(217, 189, 132, 0.14); }
+    .accion:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .accion.is-ok { border-color: transparent; background: rgba(217, 189, 132, 0.2); }
+    .nota { margin: 0.9rem 0 0; color: var(--text-muted); font-size: 0.88rem; }
+    @media (max-width: 480px) {
+      .links li { flex-wrap: wrap; gap: 0.6rem; }
+      .accion { flex: 1 1 100%; }
+    }
   </style>
 </head>
 <body>
+  <header class="nav">
+    <span class="nav__logo">Expansión</span>
+  </header>
+
   <main class="panel">
-    <h1>Alumnos <em>Expansión</em></h1>
-    <div class="panel__accesos">
-      <div>
-        <a class="btn" href="/alta">Dar de alta a un alumno</a>
-        <p>Carga su pago y recibe su link personal de admisión.</p>
-      </div>
-      <div>
-        <button type="button" class="btn btn--ghost" data-copiar>Copiar link de admisión general</button>
-        <p role="status" data-nota>Sin pago cargado: sirve para cualquier alumno.</p>
-      </div>
-      <div>
-        <a class="btn btn--ghost" href="/alumnos">Links de alumnos</a>
-        <p>Mira quién ya lo completó y envíale su página.</p>
-      </div>
-      <div>
-        <a class="btn btn--ghost" href="/quiz-resultados">Resultados del quiz</a>
-        <p>Cuántas personas lo abren, se registran y agendan.</p>
-      </div>
-    </div>
+    <h1>Tus <em>links</em></h1>
+    <p class="lead">Todo a mano: lo que compartes, tus herramientas y dónde están las respuestas.</p>
+
+    <section class="grupo" aria-labelledby="tCompartir">
+      <h2 id="tCompartir">Para compartir</h2>
+      <p>Toca «Copiar» y pégalo en WhatsApp, en tu bio o en un mensaje.</p>
+      <ul class="links">
+        <li>
+          <div class="info"><strong>Agendar llamada</strong><small>Tu página principal, con tu calendario</small><code data-url="/"></code></div>
+          <button type="button" class="accion" data-copiar>Copiar</button>
+        </li>
+        <li>
+          <div class="info"><strong>Quiz «¿Cuál es tu don?»</strong><small>Para la bio y las historias de Instagram</small><code data-url="/quiz?utm_source=instagram"></code></div>
+          <button type="button" class="accion" data-copiar>Copiar</button>
+        </li>
+        <li>
+          <div class="info"><strong>Presentación de Expansión</strong><small>Para mostrar en la llamada de venta</small><code data-url="/presentacion"></code></div>
+          <button type="button" class="accion" data-copiar>Copiar</button>
+        </li>
+        <li>
+          <div class="info"><strong>Masterclass</strong><small>Página de inscripción</small><code data-url="/masterclass"></code></div>
+          <button type="button" class="accion" data-copiar>Copiar</button>
+        </li>
+        <li>
+          <div class="info"><strong>Regalo de la masterclass</strong><small>Plan de 5 días con el dinero</small><code data-url="/regalo"></code></div>
+          <button type="button" class="accion" data-copiar>Copiar</button>
+        </li>
+        <li>
+          <div class="info"><strong>Bienvenida a Azul Navegante</strong><small>Para quien compró Azul Navegante</small><code data-url="/azul-navegante"></code></div>
+          <button type="button" class="accion" data-copiar>Copiar</button>
+        </li>
+      </ul>
+      <p class="nota">El link personal de cada alumno de Expansión sale de «Dar de alta» o de «Links de alumnos».</p>
+    </section>
+
+    <section class="grupo" aria-labelledby="tHerramientas">
+      <h2 id="tHerramientas">Tus herramientas</h2>
+      <p>Se abren con tu clave.</p>
+      <ul class="links">
+        <li>
+          <div class="info"><strong>Dar de alta a un alumno</strong><small>Cargas su pago y recibes su link personal</small></div>
+          <a class="accion" href="/alta">Abrir</a>
+        </li>
+        <li>
+          <div class="info"><strong>Links de alumnos</strong><small>Quién completó su admisión y el link de cada uno</small></div>
+          <a class="accion" href="/alumnos">Abrir</a>
+        </li>
+        <li>
+          <div class="info"><strong>Resultados del quiz</strong><small>Cuántos lo abren, se registran y agendan</small></div>
+          <a class="accion" href="/quiz-resultados">Abrir</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="grupo" aria-labelledby="tNotion">
+      <h2 id="tNotion">Respuestas en Notion</h2>
+      <p>Cada fila es una persona; ábrela para ver todo lo que respondió.</p>
+      <ul class="links">
+        <li>
+          <div class="info"><strong>Alumnos de Expansión</strong><small>Ficha de cada alumno: pago, admisión y mentorías</small></div>
+          <a class="accion" href="https://www.notion.so/41d37f977de6817abd9fd93296d62b3e" target="_blank" rel="noopener">Abrir</a>
+        </li>
+        <li>
+          <div class="info"><strong>Quiz y masterclass</strong><small>Quienes hicieron el quiz o se inscribieron, con sus respuestas. Filtra «Página = quiz»</small></div>
+          <a class="accion" href="https://www.notion.so/dc8edf9425d44da194c80f927aa90674" target="_blank" rel="noopener">Abrir</a>
+        </li>
+        <li>
+          <div class="info"><strong>Azul Navegante</strong><small>Respuestas del formulario de bienvenida</small></div>
+          <a class="accion" href="https://www.notion.so/42337f977de6815d93f6e892f93da742" target="_blank" rel="noopener">Abrir</a>
+        </li>
+      </ul>
+    </section>
   </main>
 
   <script>
-    document.querySelector("[data-copiar]").addEventListener("click", async () => {
-      const link = `${location.origin}/admision`;
-      const nota = document.querySelector("[data-nota]");
-      try {
-        await navigator.clipboard.writeText(link);
-        nota.textContent = "Link copiado ✓ Ya puedes pegarlo en WhatsApp.";
-      } catch {
-        nota.textContent = link;
-      }
+    // Cada link se arma con el dominio actual; «Copiar» lo deja listo para pegar
+    document.querySelectorAll("[data-url]").forEach((el) => {
+      el.textContent = location.origin + el.dataset.url;
+    });
+    document.querySelectorAll("[data-copiar]").forEach((boton) => {
+      boton.addEventListener("click", async () => {
+        const link = boton.closest("li").querySelector("[data-url]").textContent;
+        try {
+          await navigator.clipboard.writeText(link);
+          boton.textContent = "Copiado ✓";
+          boton.classList.add("is-ok");
+          setTimeout(() => {
+            boton.textContent = "Copiar";
+            boton.classList.remove("is-ok");
+          }, 1800);
+        } catch {
+          window.prompt("Copia este link:", link);
+        }
+      });
     });
   </script>
 </body>

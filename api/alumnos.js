@@ -57,6 +57,7 @@ function alumno(pagina) {
     fecha: pagina.created_time,
     proxima: p["Próxima mentoría"]?.date?.start || "",
     realizadas: p["Mentorías realizadas"]?.number || 0,
+    admision: Boolean(p["Admisión enviada"]?.date),
   };
 }
 

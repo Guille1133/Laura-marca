@@ -452,8 +452,19 @@ function ofrecerFechasViejas() {
   });
 }
 
+// Si todavía no completó su admisión, su link le muestra primero el formulario
+async function admisionPendiente() {
+  try {
+    const r = await fetch(`/api/admision?id=${ID}`);
+    return r.ok && (await r.json()).estado === "pendiente";
+  } catch {
+    return false;
+  }
+}
+
 async function cargar() {
   pantalla("cargando");
+  if (await admisionPendiente()) return location.replace(`/admision?alumno=${ID}`);
   try {
     const r = await fetch(`/api/alumno?id=${ID}`);
     if (r.status === 404 || r.status === 400) return pantalla("sin-link");

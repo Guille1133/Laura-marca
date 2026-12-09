@@ -1,14 +1,15 @@
-// Panel de alta (/alta): registra lo comercial de cada alumno nuevo en Notion "Ventas · Expansión"
-// (vía /api/alta, con clave) y genera su link personal de admisión.
+// Panel de alta (/alta): crea la ficha de cada alumno nuevo en Notion "Admisión Expansión · Alumnos"
+// con lo comercial (vía /api/alta, con clave) y le da su link personal: /bienvenida/<id>. Con ese link el
+// alumno completa su admisión y ahí mismo queda su página privada de Expansión.
 const PLANES = { "Pago único": 2500, "3 cuotas": 2700, "6 cuotas": 2880 };
 const CUOTAS = { "Pago único": 1, "3 cuotas": 3, "6 cuotas": 6 };
 
 const $ = (s) => document.querySelector(s);
 const usd = (n) => `USD ${Number(n || 0).toLocaleString("es-CO", { maximumFractionDigits: 2 })}`;
 const fecha = (v) => new Date(`${v.slice(0, 10)}T12:00:00Z`).toLocaleDateString("es-CO", { timeZone: "UTC", day: "numeric", month: "short" });
-const linkAdmision = (id) => `${location.origin}/admision?alta=${id}`;
+const linkAlumno = (id) => `${location.origin}/bienvenida/${id}`;
 const mensaje = (nombre, link) =>
-  `Hola ${nombre} ✨ Te doy la bienvenida a Expansión. Para empezar, completa tu formulario de admisión aquí:\n${link}`;
+  `Hola ${nombre} ✨ Te doy la bienvenida a Expansión. Este es tu link personal: primero completas tu formulario de admisión y ahí mismo queda tu página de Expansión, con tu mapa y tus mentorías. Guárdalo, es solo tuyo:\n${link}`;
 const linkWhatsApp = (tel, texto) => {
   const n = String(tel || "").replace(/\D/g, "");
   return n.length >= 7 ? `https://wa.me/${n}?text=${encodeURIComponent(texto)}` : "";
@@ -123,7 +124,7 @@ $("[data-form]").addEventListener("submit", async (e) => {
 });
 
 function mostrarListo(a) {
-  const link = linkAdmision(a.id);
+  const link = linkAlumno(a.id);
   const primerNombre = a.nombre.split(/\s+/)[0];
   $("[data-link]").value = link;
   $("[data-listo-titulo]").textContent = `Alta de ${primerNombre} lista`;
@@ -173,38 +174,35 @@ function pintarAltas() {
     const cabeza = el("div", "alta__cabeza");
     cabeza.append(
       el("h3", "", a.nombre),
-      el("span", a.onboarding ? "estado estado--si" : "estado", a.onboarding ? "Admisión completa" : "Esperando admisión")
+      el("span", a.admision ? "estado estado--si" : "estado", a.admision ? "Admisión completa" : "Esperando admisión")
     );
     const datos = el("p", "alumno__datos");
-    [fecha(a.ingreso), a.forma, a.cobrado >= a.total ? `Pagado ${usd(a.total)}` : `${usd(a.cobrado)} de ${usd(a.total)}`]
+    [fecha(a.fecha), a.forma, a.total && (a.cobrado >= a.total ? `Pagado ${usd(a.total)}` : `${usd(a.cobrado)} de ${usd(a.total)}`)]
       .filter(Boolean).forEach((t) => datos.append(el("span", "", t)));
     const acciones = el("div", "acciones");
-    if (a.onboarding) {
+    const link = linkAlumno(a.id);
+    const nota = el("p", "conteo");
+    nota.setAttribute("role", "status");
+    const b = el("button", "accion", "Copiar su link");
+    b.type = "button";
+    b.addEventListener("click", () => copiar(link, nota));
+    acciones.append(b);
+    const wa = !a.admision && linkWhatsApp(a.whatsapp, mensaje(a.nombre.split(/\s+/)[0], link));
+    if (wa) {
+      const w = el("a", "accion", "Reenviar por WhatsApp");
+      w.href = wa;
+      w.target = "_blank";
+      w.rel = "noopener";
+      acciones.append(w);
+    }
+    if (a.admision) {
       const ir = el("a", "accion", "Abrir su página");
-      ir.href = a.onboarding;
+      ir.href = link;
       ir.target = "_blank";
       ir.rel = "noopener";
       acciones.append(ir);
-    } else {
-      const link = linkAdmision(a.id);
-      const nota = el("p", "conteo");
-      nota.setAttribute("role", "status");
-      const b = el("button", "accion", "Copiar link de admisión");
-      b.type = "button";
-      b.addEventListener("click", () => copiar(link, nota));
-      acciones.append(b);
-      const wa = linkWhatsApp(a.whatsapp, mensaje(a.nombre.split(/\s+/)[0], link));
-      if (wa) {
-        const w = el("a", "accion", "Reenviar por WhatsApp");
-        w.href = wa;
-        w.target = "_blank";
-        w.rel = "noopener";
-        acciones.append(w);
-      }
-      li.append(cabeza, datos, acciones, nota);
-      return li;
     }
-    li.append(cabeza, datos, acciones);
+    li.append(cabeza, datos, acciones, nota);
     return li;
   }));
 }
