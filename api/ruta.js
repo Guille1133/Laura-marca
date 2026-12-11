@@ -6,9 +6,11 @@
 //   GET  ?id=<id>                    → { nombre, contenido, datos }
 //   GET  ?id=<id>&existe=1           → { existe }
 //   POST { id, cambios, resumen }    → guarda solo lo que cambió
+//   POST { id, enviar: true, ... }   → además marca "Ruta enviada" con la fecha (se puede volver a enviar)
 const ADMISION = "41d37f977de6817abd9fd93296d62b3e";
 const DATOS = "Ruta (no editar)";
 const RESUMEN = "Ruta · respuestas";
+const ENVIADA = "Ruta enviada";
 const MAX_JSON = 150000;
 
 async function notion(metodo, ruta, cuerpo) {
@@ -82,14 +84,14 @@ module.exports = async (req, res) => {
       if (b.existe) return res.status(200).json({ existe: Boolean(html) });
       if (!html) return res.status(404).json({ ok: false });
       const nombre = texto(p.properties.Nombre?.title).trim();
-      return res.status(200).json({ nombre, contenido: html, datos: leerDatos(p) });
+      return res.status(200).json({ nombre, contenido: html, datos: leerDatos(p), enviada: p.properties[ENVIADA]?.date?.start || "" });
     }
 
     // Guardar: se mezclan los cambios con lo que ya había (si dos personas escriben, cada campo queda con lo último)
-    const cambios = b.cambios;
-    if (!cambios || typeof cambios !== "object" || Array.isArray(cambios)) return res.status(400).json({ ok: false });
+    const cambios = b.cambios ?? {};
+    if (typeof cambios !== "object" || Array.isArray(cambios)) return res.status(400).json({ ok: false });
     const claves = Object.keys(cambios);
-    if (!claves.length || claves.length > 200) return res.status(400).json({ ok: false });
+    if ((!claves.length && b.enviar !== true) || claves.length > 200) return res.status(400).json({ ok: false });
     const datos = leerDatos(p);
     for (const k of claves) {
       const v = cambios[k];
@@ -105,8 +107,10 @@ module.exports = async (req, res) => {
 
     const properties = { [DATOS]: { rich_text: trozos(json) } };
     if (typeof b.resumen === "string") properties[RESUMEN] = { rich_text: trozos(b.resumen.slice(0, 180000)) };
+    const enviada = b.enviar === true ? new Date().toISOString() : "";
+    if (enviada) properties[ENVIADA] = { date: { start: enviada } };
     await notion("PATCH", `pages/${b.id}`, { properties });
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, ...(enviada && { enviada }) });
   } catch (e) {
     console.error("ruta", e.message);
     return res.status(502).json({ ok: false });

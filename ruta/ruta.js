@@ -8,6 +8,7 @@
   let cur = 0;
   let data = {};
   let nombre = "";
+  let enviada = "";
 
   function pantalla(cual) {
     document.querySelectorAll("[data-pantalla]").forEach((el) => (el.hidden = el.dataset.pantalla !== cual));
@@ -37,7 +38,7 @@
   }
 
   async function enviar() {
-    if (enviando || !Object.keys(pendientes).length) return;
+    if (enviando || !Object.keys(pendientes).length) return true;
     enviando = true;
     const lote = pendientes;
     pendientes = {};
@@ -52,11 +53,13 @@
       if (!r.ok) throw new Error(r.status);
       try { localStorage.setItem(LOCAL, JSON.stringify(pendientes)); } catch {}
       estado("✓ Guardado");
+      return true;
     } catch {
       pendientes = { ...lote, ...pendientes };
       estado("Sin conexión: se guardará cuando vuelva", true);
       clearTimeout(reloj);
       reloj = setTimeout(enviar, 8000);
+      return false;
     } finally {
       enviando = false;
       if (Object.keys(pendientes).length) { clearTimeout(reloj); reloj = setTimeout(enviar, 1200); }
@@ -146,10 +149,61 @@
       $("[data-pasos]").append(li);
     });
 
+    agregarEnvio();
     calc();
     let inicio = 0;
     try { inicio = Number(localStorage.getItem(`ruta-paso:${ID}`)) || 0; } catch {}
     ir(inicio, false);
+  }
+
+  // ---------- Enviar a Laura (al final del último paso) ----------
+  const fechaLinda = (v) =>
+    new Date(v).toLocaleString("es-CO", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+
+  function agregarEnvio() {
+    const caja = document.createElement("div");
+    caja.className = "envio";
+    caja.innerHTML = `<button type="button" class="boton boton--oro boton--grande" data-enviar>Enviar mi ruta a Laura</button>
+      <p class="envio__nota" data-envio-nota role="status"></p>`;
+    S[S.length - 1].insertBefore(caja, S[S.length - 1].querySelector(".foot"));
+    notaEnvio();
+    caja.querySelector("[data-enviar]").addEventListener("click", enviarALaura);
+  }
+
+  function notaEnvio(texto) {
+    const nota = $("[data-envio-nota]");
+    nota.classList.remove("error");
+    nota.textContent = texto || (enviada
+      ? `Puedes seguir cambiándola y volver a enviarla. Último envío: ${fechaLinda(enviada)}`
+      : "Cuando termines, envíala. Después puedes seguir editándola.");
+  }
+
+  async function enviarALaura() {
+    const boton = $("[data-enviar]");
+    boton.disabled = true;
+    boton.textContent = "Enviando…";
+    clearTimeout(reloj);
+    try {
+      // Primero lo que falta guardar; después la marca de envío
+      if (!(await enviar())) throw new Error("sin conexión");
+      const r = await fetch("/api/ruta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: ID, enviar: true, resumen: resumen() }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.enviada) throw new Error(r.status);
+      enviada = d.enviada;
+      notaEnvio("✓ Listo, Laura ya tiene tu ruta. Puedes seguir cambiándola cuando quieras.");
+      boton.textContent = "Volver a enviar";
+    } catch {
+      const nota = $("[data-envio-nota]");
+      nota.textContent = "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo; lo que escribiste no se pierde.";
+      nota.classList.add("error");
+      boton.textContent = enviada ? "Volver a enviar" : "Enviar mi ruta a Laura";
+    } finally {
+      boton.disabled = false;
+    }
   }
 
   // ---------- Calculadora ----------
@@ -248,6 +302,7 @@
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       nombre = d.nombre || "";
+      enviada = d.enviada || "";
       data = { ...(d.datos || {}), ...pendientes }; // lo que quedó sin enviar gana
       document.title = `${nombre ? `${nombre} · ` : ""}Ruta de su programa · Expansión`;
       pantalla("ruta");

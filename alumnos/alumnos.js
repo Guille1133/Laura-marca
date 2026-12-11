@@ -69,6 +69,7 @@ function tarjeta(a) {
       el("span", "", `${a.realizadas} de 15 mentorías`),
       el("span", "", a.proxima && new Date(a.proxima) > Date.now() ? `Próxima: ${fechaHora(a.proxima)}` : "Sin próxima fecha")
     );
+    if (a.rutaEnviada) datos.append(el("span", "", `Ruta enviada el ${fechaHora(a.rutaEnviada)}`));
   }
   li.append(datos);
 

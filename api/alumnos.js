@@ -58,6 +58,7 @@ function alumno(pagina) {
     proxima: p["Próxima mentoría"]?.date?.start || "",
     realizadas: p["Mentorías realizadas"]?.number || 0,
     admision: Boolean(p["Admisión enviada"]?.date),
+    rutaEnviada: p["Ruta enviada"]?.date?.start || "",
   };
 }
 
