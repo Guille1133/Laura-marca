@@ -189,7 +189,7 @@
       const r = await fetch("/api/ruta", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: ID, enviar: true, resumen: resumen() }),
+        body: JSON.stringify({ id: ID, enviar: true, resumen: resumen(), respuestas: respuestas() }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.enviada) throw new Error(r.status);
@@ -267,6 +267,23 @@
   });
 
   // ---------- Copiar respuestas ----------
+  // Las respuestas paso por paso (para la página de Notion que se crea al enviar)
+  function respuestas() {
+    return S.map((s, i) => {
+      const items = [];
+      s.querySelectorAll("[data-k]").forEach((el) => {
+        const l = el.closest(".f")?.querySelector("label")?.textContent || el.closest("tr")?.firstElementChild?.textContent || el.dataset.k;
+        items.push({ label: l.trim(), valor: (el.value || "").trim() });
+      });
+      s.querySelectorAll("[data-pills]").forEach((g) => {
+        const sel = g.querySelector(".sel");
+        const titulo = g.closest(".card")?.querySelector("h3")?.textContent || g.closest(".f")?.querySelector("label")?.textContent || "Elegido";
+        items.push({ label: titulo.replace(/ · toca para elegir$/, "").trim(), valor: sel ? sel.textContent : "" });
+      });
+      return { titulo: s.dataset.t || `Paso ${i + 1}`, items };
+    }).filter((p) => p.items.some((it) => it.valor));
+  }
+
   function resumen() {
     const out = [];
     S.forEach((s, i) => {
