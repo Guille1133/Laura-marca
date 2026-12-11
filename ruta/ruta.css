@@ -130,6 +130,7 @@ body.editando [contenteditable] { border-radius: 4px; box-shadow: 0 0 0 1px #b48
   td[data-th]:not(:first-child)::before { content: attr(data-th); display: block; margin: 4px 0 3px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--oro); font-weight: 500; }
   td:first-child { font-size: 16px; }
   .tot { font-size: 24px; }
+  #calc + div { flex-wrap: wrap; row-gap: 10px; } /* los dos totales: si no entran juntos, uno baja */
 }
 
 /* ---------- Tablet y computador: columnas como la presentación ---------- */
