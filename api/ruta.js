@@ -47,16 +47,26 @@ async function ficha(id) {
   return p;
 }
 
-// El primer bloque de código HTML de la página es el contenido de su ruta
-async function contenido(id) {
+// El primer bloque de código HTML de la página es el contenido de su ruta. Puede estar suelto o adentro de un
+// desplegable ("⚙️ Contenido de la ruta (no tocar)"); no se entra en subpáginas.
+async function contenido(id, nivel = 0) {
   let cursor;
+  const anidados = [];
   do {
     const r = await notion("GET", `blocks/${id}/children?page_size=100${cursor ? `&start_cursor=${cursor}` : ""}`);
     if (!r) return "";
-    const bloque = r.results.find((b) => b.type === "code" && b.code.language === "html");
-    if (bloque) return texto(bloque.code.rich_text);
+    for (const b of r.results) {
+      if (b.type === "code" && b.code.language === "html") return texto(b.code.rich_text);
+      if (b.has_children && b.type !== "child_page" && b.type !== "child_database") anidados.push(b.id);
+    }
     cursor = r.has_more ? r.next_cursor : null;
   } while (cursor);
+  if (nivel < 2) {
+    for (const hijo of anidados) {
+      const html = await contenido(hijo, nivel + 1);
+      if (html) return html;
+    }
+  }
   return "";
 }
 
