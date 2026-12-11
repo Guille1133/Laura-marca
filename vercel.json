@@ -44,6 +44,10 @@
     {
       "source": "/bienvenida/:id([0-9a-f]{32})",
       "destination": "/bienvenida"
+    },
+    {
+      "source": "/ruta/:id([0-9a-f]{32})",
+      "destination": "/ruta"
     }
   ]
 }

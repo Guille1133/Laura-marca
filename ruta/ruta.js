@@ -1,0 +1,264 @@
+// Ruta del programa (/ruta/<id>): las pantallas vienen de la ficha del alumno en Notion (vía /api/ruta) y todo lo
+// que se escribe se guarda ahí mismo, así se ve igual desde el celular o el computador y Laura lo lee en su ficha.
+(() => {
+  const ID = (location.pathname.match(/^\/ruta\/([0-9a-f]{32})\/?$/) || [])[1];
+  const $ = (s) => document.querySelector(s);
+  const LOCAL = `ruta-pendiente:${ID}`; // cambios que todavía no llegaron al servidor
+  let S = [];
+  let cur = 0;
+  let data = {};
+  let nombre = "";
+
+  function pantalla(cual) {
+    document.querySelectorAll("[data-pantalla]").forEach((el) => (el.hidden = el.dataset.pantalla !== cual));
+    $("#bar").hidden = cual !== "ruta";
+  }
+
+  // ---------- Guardado ----------
+  let pendientes = {};
+  try { pendientes = JSON.parse(localStorage.getItem(LOCAL)) || {}; } catch {}
+  let reloj, enviando = false, tmrEstado;
+
+  function estado(texto, error = false) {
+    const e = $("[data-estado]");
+    e.textContent = texto;
+    e.classList.toggle("error", error);
+    e.classList.add("on");
+    clearTimeout(tmrEstado);
+    if (!error) tmrEstado = setTimeout(() => e.classList.remove("on"), 1600);
+  }
+
+  function cambiar(k, v) {
+    data[k] = v;
+    pendientes[k] = v;
+    try { localStorage.setItem(LOCAL, JSON.stringify(pendientes)); } catch {}
+    clearTimeout(reloj);
+    reloj = setTimeout(enviar, 1200);
+  }
+
+  async function enviar() {
+    if (enviando || !Object.keys(pendientes).length) return;
+    enviando = true;
+    const lote = pendientes;
+    pendientes = {};
+    estado("Guardando…");
+    try {
+      const r = await fetch("/api/ruta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: ID, cambios: lote, resumen: resumen() }),
+        keepalive: true,
+      });
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.setItem(LOCAL, JSON.stringify(pendientes)); } catch {}
+      estado("✓ Guardado");
+    } catch {
+      pendientes = { ...lote, ...pendientes };
+      estado("Sin conexión: se guardará cuando vuelva", true);
+      clearTimeout(reloj);
+      reloj = setTimeout(enviar, 8000);
+    } finally {
+      enviando = false;
+      if (Object.keys(pendientes).length) { clearTimeout(reloj); reloj = setTimeout(enviar, 1200); }
+    }
+  }
+  addEventListener("pagehide", enviar);
+  document.addEventListener("visibilitychange", () => document.hidden && enviar());
+
+  // ---------- Armar las pantallas ----------
+  function montar(html) {
+    // El contenido viene de Notion; igual se sacan scripts y atributos on* por las dudas
+    const plantilla = document.createElement("template");
+    plantilla.innerHTML = html;
+    plantilla.content.querySelectorAll("script, iframe, object, embed").forEach((n) => n.remove());
+    plantilla.content.querySelectorAll("*").forEach((n) =>
+      [...n.attributes].forEach((a) => /^on/i.test(a.name) && n.removeAttribute(a.name))
+    );
+    $("#stage").replaceChildren(plantilla.content);
+    S = [...document.querySelectorAll("#stage .s")];
+
+    // Pie de cada paso, como en la presentación
+    S.forEach((s, i) => {
+      if (i === 0) return;
+      const f = document.createElement("div");
+      f.className = "foot";
+      f.innerHTML = `<span><i>EXPANSIÓN</i> · De Navegante a Arquitecto</span><span></span>`;
+      f.lastElementChild.textContent = `${nombre} · ${i + 1}`;
+      s.appendChild(f);
+    });
+
+    // En el celular cada celda muestra el encabezado de su columna
+    document.querySelectorAll("#stage table").forEach((t) => {
+      const titulos = [...t.querySelectorAll("tr:first-child th")].map((th) => th.textContent.trim());
+      t.querySelectorAll("tr").forEach((tr) => [...tr.children].forEach((td, i) => td.tagName === "TD" && titulos[i] && td.setAttribute("data-th", titulos[i])));
+    });
+
+    // Campos
+    document.querySelectorAll("#stage [data-k]").forEach((el) => {
+      const k = el.dataset.k;
+      if (typeof data[k] === "string") el.value = data[k];
+      if (el.type === "number") el.inputMode = "decimal";
+      el.addEventListener("input", () => {
+        cambiar(k, el.value);
+        if (el.tagName === "TEXTAREA") crecer(el);
+        calc();
+      });
+    });
+
+    // Opciones para elegir (una por grupo)
+    document.querySelectorAll("#stage [data-pills]").forEach((g) => {
+      const k = `pill_${g.dataset.pills}`;
+      [...g.children].forEach((p) => {
+        p.setAttribute("role", "button");
+        p.tabIndex = 0;
+        if (data[k] === p.textContent) p.classList.add("sel");
+        const elegir = () => {
+          const on = !p.classList.contains("sel");
+          [...g.children].forEach((x) => x.classList.remove("sel"));
+          if (on) p.classList.add("sel");
+          cambiar(k, on ? p.textContent : "");
+        };
+        p.addEventListener("click", elegir);
+        p.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), elegir()));
+      });
+    });
+
+    // Textos que se pueden modificar (se activan desde el índice); se guardan como texto simple
+    const ED = [...document.querySelectorAll("#stage .s h2, #stage .s > p, #stage .card h3, #stage .card p, #stage .card li, #stage .pat strong, #stage .pat span, #stage .tl > div, #stage td:not(.r), #stage .quote, #stage .cover2 p, #stage .cover2 h1, #stage .cover2 h2")]
+      .filter((el) => !el.querySelector("input, textarea"));
+    ED.forEach((el, i) => {
+      const k = `e${i}`;
+      el.dataset.e = k;
+      if (typeof data[k] === "string") el.textContent = data[k];
+      el.addEventListener("input", () => cambiar(k, el.innerText));
+    });
+
+    // Índice
+    $("[data-pasos]").innerHTML = "";
+    S.forEach((s, i) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<span>${i + 1}</span>`;
+      b.append(s.dataset.t || `Paso ${i + 1}`);
+      b.addEventListener("click", () => { ir(i); cerrarMenu(); });
+      li.append(b);
+      $("[data-pasos]").append(li);
+    });
+
+    calc();
+    let inicio = 0;
+    try { inicio = Number(localStorage.getItem(`ruta-paso:${ID}`)) || 0; } catch {}
+    ir(inicio, false);
+  }
+
+  // ---------- Calculadora ----------
+  const fmt = (n) => `USD ${Math.round(n).toLocaleString("es-CO")}`;
+  function calc() {
+    const tabla = document.getElementById("calc");
+    if (!tabla) return;
+    let t = 0;
+    tabla.querySelectorAll("tr").forEach((tr, i) => {
+      if (!i) return;
+      const ins = tr.querySelectorAll("input");
+      const v = (+ins[0]?.value || 0) * (+ins[1]?.value || 0);
+      t += v;
+      const r = tr.querySelector(".r");
+      if (r) r.textContent = fmt(v);
+    });
+    const tot = document.getElementById("ctot"), net = document.getElementById("cnet");
+    if (tot) tot.textContent = fmt(t);
+    if (net) net.textContent = fmt(t * 0.7);
+  }
+
+  // Los cuadros crecen con lo que se escribe
+  function crecer(t) {
+    t.style.height = "auto";
+    t.style.height = `${t.scrollHeight + 2}px`;
+  }
+
+  // ---------- Navegación ----------
+  function ir(i, arriba = true) {
+    cur = Math.max(0, Math.min(S.length - 1, i));
+    S.forEach((s, j) => s.classList.toggle("on", j === cur));
+    S[cur].querySelectorAll("textarea").forEach(crecer);
+    $("[data-num]").textContent = `${cur + 1} / ${S.length} · Índice`;
+    $("[data-prev]").disabled = cur === 0;
+    $("[data-next]").disabled = cur === S.length - 1;
+    document.querySelectorAll("[data-pasos] button").forEach((b, j) => (j === cur ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+    try { localStorage.setItem(`ruta-paso:${ID}`, cur); } catch {}
+    if (arriba) scrollTo({ top: 0 });
+  }
+  $("[data-prev]").addEventListener("click", () => ir(cur - 1));
+  $("[data-next]").addEventListener("click", () => ir(cur + 1));
+  addEventListener("keydown", (e) => {
+    if (/TEXTAREA|INPUT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") ir(cur + 1);
+    if (e.key === "ArrowLeft" || e.key === "PageUp") ir(cur - 1);
+    if (e.key === "Escape") cerrarMenu();
+  });
+  addEventListener("resize", () => S[cur]?.querySelectorAll("textarea").forEach(crecer));
+
+  const abrirMenu = () => { $("#menu").hidden = false; $("[data-pasos] [aria-current]")?.focus(); };
+  const cerrarMenu = () => ($("#menu").hidden = true);
+  $("[data-num]").addEventListener("click", () => ($("#menu").hidden ? abrirMenu() : cerrarMenu()));
+  $("[data-cerrar-menu]").addEventListener("click", cerrarMenu);
+
+  $("[data-editar]").addEventListener("change", (e) => {
+    const on = e.target.checked;
+    document.body.classList.toggle("editando", on);
+    document.querySelectorAll("#stage [data-e]").forEach((el) => (el.contentEditable = on ? "true" : "false"));
+    $("[data-edit-hint]").hidden = !on;
+    cerrarMenu();
+  });
+
+  // ---------- Copiar respuestas ----------
+  function resumen() {
+    const out = [];
+    S.forEach((s, i) => {
+      const it = [];
+      s.querySelectorAll("[data-k]").forEach((el) => {
+        const v = (el.value || "").trim();
+        if (!v) return;
+        const l = el.closest(".f")?.querySelector("label")?.textContent || el.closest("tr")?.firstElementChild?.textContent || el.dataset.k;
+        it.push(`• ${l.trim()}: ${v}`);
+      });
+      s.querySelectorAll("[data-pills] .sel").forEach((p) => it.push(`• ${p.textContent}`));
+      if (it.length) out.push(`${i + 1}. ${s.dataset.t}\n${it.join("\n")}`);
+    });
+    return `${nombre} · Ruta de su programa\n\n${out.join("\n\n") || "(todavía no hay respuestas)"}`;
+  }
+  $("[data-copiar]").addEventListener("click", async () => {
+    const txt = resumen();
+    try {
+      await navigator.clipboard.writeText(txt);
+      estado("✓ Copiado: pégalo en un mensaje");
+    } catch {
+      window.prompt("Copia el texto:", txt);
+    }
+    cerrarMenu();
+  });
+
+  // ---------- Carga ----------
+  async function cargar() {
+    pantalla("cargando");
+    try {
+      const r = await fetch(`/api/ruta?id=${ID}`);
+      if (r.status === 404) return pantalla("sin-link");
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      nombre = d.nombre || "";
+      data = { ...(d.datos || {}), ...pendientes }; // lo que quedó sin enviar gana
+      document.title = `${nombre ? `${nombre} · ` : ""}Ruta de su programa · Expansión`;
+      pantalla("ruta");
+      montar(d.contenido);
+      if (Object.keys(pendientes).length) enviar();
+    } catch {
+      pantalla("error");
+    }
+  }
+  $("[data-reintentar]").addEventListener("click", cargar);
+
+  if (ID) cargar();
+  else pantalla("sin-link");
+})();

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ruta de tu programa · Expansión</title>
+  <!-- Página personal de cada alumno: no aparece en Google -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#120732" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/ruta/ruta.css" />
+</head>
+<body>
+  <!-- Mientras carga, o si el link no tiene ruta -->
+  <main class="aviso" data-pantalla="cargando">
+    <p>Abriendo tu ruta…</p>
+  </main>
+  <main class="aviso" data-pantalla="sin-link" hidden>
+    <div class="k">Expansión</div>
+    <h2>Esta ruta es <em>personal</em></h2>
+    <p>Ábrela con el link que te envió Laura. Si no lo encuentras, pídeselo por WhatsApp.</p>
+  </main>
+  <main class="aviso" data-pantalla="error" hidden>
+    <div class="k">Expansión</div>
+    <h2>No pudimos <em>abrir tu ruta</em></h2>
+    <p>Revisa tu conexión e inténtalo de nuevo.</p>
+    <button type="button" class="boton boton--oro" data-reintentar>Reintentar</button>
+  </main>
+
+  <!-- RUTA: las pantallas se cargan desde la ficha del alumno -->
+  <main id="stage" data-pantalla="ruta" hidden></main>
+
+  <div class="edit-hint" data-edit-hint hidden>Toca cualquier texto para modificarlo · todo se guarda solo</div>
+
+  <div id="menu" role="dialog" aria-label="Índice" hidden>
+    <div class="menu__cabeza"><strong>Índice</strong><button type="button" class="boton" data-cerrar-menu>Cerrar</button></div>
+    <ol class="menu__pasos" data-pasos></ol>
+    <div class="menu__acciones">
+      <button type="button" class="boton boton--oro" data-copiar>Copiar mis respuestas</button>
+      <label class="interruptor"><input type="checkbox" data-editar /> <span>Editar textos</span></label>
+    </div>
+  </div>
+
+  <nav id="bar" aria-label="Pasos" hidden>
+    <button type="button" class="boton" data-prev aria-label="Paso anterior">‹</button>
+    <button type="button" class="boton boton--num" data-num aria-label="Abrir índice"></button>
+    <button type="button" class="boton boton--oro" data-next aria-label="Paso siguiente">›</button>
+    <span class="estado" data-estado role="status"></span>
+  </nav>
+
+  <script src="/ruta/ruta.js"></script>
+</body>
+</html>

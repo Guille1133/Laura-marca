@@ -26,6 +26,7 @@ alumnos/ y api/alumnos.js → lista con clave de los links de onboarding, para L
 quiz-resultados/         → panel con clave: visitas, registros y agendas del quiz (/quiz-resultados)
 api/quiz-visita.js       → seguimiento del quiz en Notion ("Quiz Expansión · Visitas") y datos del panel
 alta/ y api/alta.js      → panel con clave para dar de alta alumnos: crea su ficha con el pago y da su link personal (/alta)
+ruta/ y api/ruta.js      → ruta del programa de cada alumno (/ruta/<id>): contenido y respuestas en su ficha de Notion
 api/azul-navegante.js    → guarda en Notion cada formulario de Azul Navegante
 assets/                  → fotos de Laura
 ```
@@ -54,6 +55,13 @@ se guardan en la columna "Mapa (no editar)" con el flujo de n8n "Azul Navegante 
 
 El alumno recibe su link al terminar la admisión y Laura los tiene todos en `/alumnos`, con clave
 (variables `EQUIPO_CLAVE` y `NOTION_TOKEN` en Vercel).
+
+## Ruta del programa
+
+`/ruta/<id>` (mismo id que `/bienvenida/<id>`) es la presentación de 18 pasos para diseñar el programa del alumno,
+cómoda en el celular. Su contenido es personal, así que no está en el repo (que es público): es el primer bloque
+de código HTML de la página del alumno en Notion. Lo que escribe se guarda en su ficha ("Ruta · respuestas" para
+leer y "Ruta (no editar)" para la página). En `/bienvenida/<id>` aparece el botón a su ruta cuando tiene una.
 
 ## Azul Navegante
 

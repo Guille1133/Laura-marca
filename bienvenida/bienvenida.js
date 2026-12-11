@@ -452,6 +452,17 @@ function ofrecerFechasViejas() {
   });
 }
 
+// Si Laura le armó la ruta de su programa, aparece el botón para abrirla
+async function mostrarRuta() {
+  try {
+    const r = await fetch(`/api/ruta?id=${ID}&existe=1`);
+    if (!r.ok || !(await r.json()).existe) return;
+    const a = $("[data-ruta]");
+    a.href = `/ruta/${ID}`;
+    a.hidden = false;
+  } catch {}
+}
+
 // Si todavía no completó su admisión, su link le muestra primero el formulario
 async function admisionPendiente() {
   try {
@@ -477,6 +488,7 @@ async function cargar() {
     if (hayCambios()) programarGuardado(0);
     ofrecerFechasViejas();
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    mostrarRuta();
   } catch {
     pantalla("error");
   }

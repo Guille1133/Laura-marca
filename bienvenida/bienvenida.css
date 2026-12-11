@@ -1,5 +1,8 @@
 /* Onboarding de Expansión. Reutiliza /styles.css, /presentacion/presentacion.css y /regalo/regalo.css */
 
+/* ---------- Botón a la ruta del programa ---------- */
+.ruta-link { margin-top: 1.25rem; }
+
 /* ---------- Campos ---------- */
 .campo { display: block; }
 .campo span { display: block; font-size: 0.85rem; margin-bottom: 0.35rem; color: var(--lavender-200); }
