@@ -1,17 +1,16 @@
 // Ruta del programa de cada alumno (/ruta/<id>). El contenido (las pantallas, en HTML) vive en la ficha del
 // alumno en Notion "Admisión Expansión · Alumnos", dentro de un bloque de código HTML; así la historia de
-// cada alumno no queda en el repositorio, que es público. Lo que el alumno escribe se guarda en la misma
-// ficha: "Ruta (no editar)" (para la página) y "Ruta · respuestas" (para leer en Notion).
+// cada alumno no queda en el repositorio, que es público. Mientras escribe, se guarda solo en la columna
+// "Ruta (no editar)" (para la página); para leer, al enviar se crea la página "🧭 Ruta de su programa".
 // Variable en Vercel: NOTION_TOKEN (con la base conectada).
 //   GET  ?id=<id>                    → { nombre, contenido, datos }
 //   GET  ?id=<id>&existe=1           → { existe }
-//   POST { id, cambios, resumen }    → guarda solo lo que cambió
+//   POST { id, cambios }             → guarda solo lo que cambió
 //   POST { id, enviar: true, respuestas, ... } → además marca "Ruta enviada" con la fecha y crea, dentro de la
 //        página del alumno, la página "🧭 Ruta de su programa" con sus respuestas (como los formularios de AION).
 //        Si vuelve a enviar, esa página se reemplaza por la nueva.
 const ADMISION = "41d37f977de6817abd9fd93296d62b3e";
 const DATOS = "Ruta (no editar)";
-const RESUMEN = "Ruta · respuestas";
 const ENVIADA = "Ruta enviada";
 const MAX_JSON = 150000;
 const PAGINA = "🧭 Ruta de su programa";
@@ -176,7 +175,6 @@ module.exports = async (req, res) => {
     if (json.length > MAX_JSON) return res.status(413).json({ ok: false });
 
     const properties = { [DATOS]: { rich_text: trozos(json) } };
-    if (typeof b.resumen === "string") properties[RESUMEN] = { rich_text: trozos(b.resumen.slice(0, 180000)) };
     const enviada = b.enviar === true ? new Date().toISOString() : "";
     if (enviada) properties[ENVIADA] = { date: { start: enviada } };
     if (enviada) {
