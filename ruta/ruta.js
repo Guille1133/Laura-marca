@@ -35,6 +35,43 @@
     try { localStorage.setItem(LOCAL, JSON.stringify(pendientes)); } catch {}
     clearTimeout(reloj);
     reloj = setTimeout(enviar, 1200);
+    if (!/^e\d+$/.test(k)) marcarPagina(); // los textos editados no van en la página de respuestas
+  }
+
+  // ---------- Página de respuestas en Notion: se actualiza sola un rato después de escribir, o al salir ----------
+  const PAGINA = `ruta-pagina:${ID}`; // quedan respuestas que todavía no están en la página
+  const ESPERA = 60000;
+  let relojPagina, version = 0, paginaEnCurso = null;
+
+  function marcarPagina() {
+    version++;
+    try { localStorage.setItem(PAGINA, "1"); } catch {}
+    if (!relojPagina) relojPagina = setTimeout(actualizarPagina, ESPERA);
+  }
+
+  function actualizarPagina(saliendo = false) {
+    if (paginaEnCurso || !relojPagina) return paginaEnCurso;
+    clearTimeout(relojPagina);
+    relojPagina = null;
+    const v = version;
+    paginaEnCurso = (async () => {
+      let ok = false;
+      try {
+        const body = JSON.stringify({ id: ID, pagina: true, respuestas: respuestas(!enviada) });
+        const r = await fetch("/api/ruta", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body,
+          keepalive: saliendo === true && new Blob([body]).size < 50000,
+        });
+        ok = r.ok;
+      } catch {}
+      paginaEnCurso = null;
+      if (ok && v === version) {
+        try { localStorage.removeItem(PAGINA); } catch {}
+      } else if (!relojPagina) relojPagina = setTimeout(actualizarPagina, ESPERA);
+    })();
+    return paginaEnCurso;
   }
 
   async function enviar() {
@@ -65,8 +102,9 @@
       if (Object.keys(pendientes).length) { clearTimeout(reloj); reloj = setTimeout(enviar, 1200); }
     }
   }
-  addEventListener("pagehide", enviar);
-  document.addEventListener("visibilitychange", () => document.hidden && enviar());
+  const alSalir = () => { enviar(); actualizarPagina(true); };
+  addEventListener("pagehide", alSalir);
+  document.addEventListener("visibilitychange", () => document.hidden && alSalir());
 
   // ---------- Armar las pantallas ----------
   function montar(html) {
@@ -186,6 +224,8 @@
     try {
       // Primero lo que falta guardar; después la marca de envío
       if (!(await enviar())) throw new Error("sin conexión");
+      await paginaEnCurso;
+      const v = version;
       const r = await fetch("/api/ruta", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -194,6 +234,11 @@
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.enviada) throw new Error(r.status);
       enviada = d.enviada;
+      if (v === version) {
+        clearTimeout(relojPagina);
+        relojPagina = null;
+        try { localStorage.removeItem(PAGINA); } catch {}
+      }
       notaEnvio("✓ Listo, Laura ya tiene tu ruta. Puedes seguir cambiándola cuando quieras.");
       boton.textContent = "Volver a enviar";
     } catch {
@@ -267,11 +312,13 @@
   });
 
   // ---------- Copiar respuestas ----------
-  // Las respuestas paso por paso (para la página de Notion que se crea al enviar)
-  function respuestas() {
+  // Las respuestas paso por paso (para la página de Notion). Antes de enviar van solo las que escribió o eligió;
+  // al enviar van todas, también las propuestas que ya venían escritas.
+  function respuestas(soloEscritas = false) {
     return S.map((s, i) => {
       const items = [];
       s.querySelectorAll("[data-k]").forEach((el) => {
+        if (soloEscritas && typeof data[el.dataset.k] !== "string") return;
         const l = el.closest(".f")?.querySelector("label")?.textContent || el.closest("tr")?.firstElementChild?.textContent || el.dataset.k;
         items.push({ label: l.trim(), valor: (el.value || "").trim() });
       });
@@ -325,6 +372,9 @@
       pantalla("ruta");
       montar(d.contenido);
       if (Object.keys(pendientes).length) enviar();
+      let falta = false;
+      try { falta = Boolean(localStorage.getItem(PAGINA)); } catch {}
+      if (falta || Object.keys(pendientes).length) marcarPagina();
     } catch {
       pantalla("error");
     }
